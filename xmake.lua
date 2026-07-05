@@ -1,0 +1,46 @@
+set_project("fengchi")
+set_version("0.1.0")
+set_languages("c++23")
+set_warnings("allextra", "error")
+
+-- Keep build artifacts out of source tree
+set_targetdir("$(builddir)/bin")
+set_objectdir("$(builddir)/obj")
+
+-- C++23 modules support where available
+set_policy("build.c++.modules", true)
+
+-- Dependencies: prefer system packages on Arch Linux / cloud VMs
+add_requires("dpdk", {system = true})
+add_requires("simdjson", {system = true})
+add_requires("gtest", {system = true})
+add_requires("benchmark", {system = true})
+
+-- Prometheus and WebSocket are optional in early phases
+add_requires("prometheus-cpp", {system = true, optional = true})
+add_requires("ixwebsocket", {system = true, optional = true})
+
+-- Main executable
+-- Placeholder: src/main.cpp must exist.  We create a minimal one if missing.
+target("fengchi")
+    set_kind("binary")
+    add_files("src/main.cpp")
+    add_includedirs("src", "include")
+    add_packages("dpdk", "simdjson")
+    add_packages("prometheus-cpp", "ixwebsocket")
+
+-- Unit tests
+target("fengchi-test")
+    set_kind("binary")
+    add_files("tests/*.cpp")
+    add_includedirs("src", "include")
+    add_packages("dpdk", "simdjson", "gtest")
+    add_packages("prometheus-cpp", "ixwebsocket")
+
+-- Micro-benchmarks
+target("fengchi-bench")
+    set_kind("binary")
+    add_files("benchmarks/*.cpp")
+    add_includedirs("src", "include")
+    add_packages("dpdk", "simdjson", "benchmark")
+    add_packages("prometheus-cpp", "ixwebsocket")

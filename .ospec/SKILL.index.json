@@ -1,0 +1,105 @@
+{
+  "version": "1.0",
+  "generated": "2026-07-05T07:39:56.750Z",
+  "git_commit": null,
+  "active_changes": [],
+  "stats": {
+    "totalFiles": 2,
+    "totalModules": 2,
+    "totalSections": 8
+  },
+  "modules": {
+    "docs": {
+      "file": ".ospec/docs/SKILL.md",
+      "title": "fengchi 文档中心",
+      "tags": [
+        "docs",
+        "project",
+        "planning",
+        "api"
+      ],
+      "sections": {
+        "文档中心": {
+          "level": 1,
+          "title": "文档中心",
+          "start": 1,
+          "end": 29
+        },
+        "文档导航": {
+          "level": 2,
+          "title": "文档导航",
+          "start": 29,
+          "end": 451
+        }
+      }
+    },
+    "fengchi": {
+      "file": ".ospec/SKILL.md",
+      "title": "fengchi",
+      "tags": [
+        "ospec",
+        "project",
+        "full"
+      ],
+      "sections": {
+        "fengchi": {
+          "level": 1,
+          "title": "fengchi",
+          "start": 1,
+          "end": 31
+        },
+        "项目概述": {
+          "level": 2,
+          "title": "项目概述",
+          "start": 31,
+          "end": 182
+        },
+        "技术栈": {
+          "level": 2,
+          "title": "技术栈",
+          "start": 182,
+          "end": 276
+        },
+        "项目架构": {
+          "level": 2,
+          "title": "项目架构",
+          "start": 276,
+          "end": 328
+        },
+        "目录导航": {
+          "level": 2,
+          "title": "目录导航",
+          "start": 328,
+          "end": 486
+        },
+        "插件阻断": {
+          "level": 2,
+          "title": "插件阻断",
+          "start": 486,
+          "end": 711
+        }
+      }
+    }
+  },
+  "tagIndex": {
+    "docs": [
+      "docs"
+    ],
+    "project": [
+      "docs",
+      "fengchi"
+    ],
+    "planning": [
+      "docs"
+    ],
+    "api": [
+      "docs"
+    ],
+    "ospec": [
+      "fengchi"
+    ],
+    "full": [
+      "fengchi"
+    ]
+  }
+}

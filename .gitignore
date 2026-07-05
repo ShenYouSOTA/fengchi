@@ -1,0 +1,32 @@
+# Build artifacts
+build/
+.xmake/
+.cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Compiled binaries
+*.o
+*.a
+*.so
+*.exe
+
+# Test / benchmark outputs
+benchmarks/stability/*.csv
+benchmarks/stability/*.log
+benchmarks/*.csv
+benchmarks/*.log
+*.pcap
+
+# Env
+.env
+.env.local
