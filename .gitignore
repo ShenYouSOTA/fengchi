@@ -30,3 +30,8 @@ benchmarks/*.log
 # Env
 .env
 .env.local
+
+# Agent
+.ospec/
+.codegraph/
+AGENTS.md
