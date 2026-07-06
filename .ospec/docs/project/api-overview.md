@@ -12,8 +12,11 @@ tags: ["project", "api", "overview"]
 
 ## API 边界
 
-- 待补充
+- `source` 模块通过回调 `void(const RawMessageView&)` 向 `parser` / `transport` 层暴露原始报文。
 
 ## 模块 API 文档
 
-- 待补充
+- `src/source/SKILL.md`
+- `include/fengchi/source/source_config.hpp`
+- `include/fengchi/source/itick_websocket_source.hpp`
+- `include/fengchi/common/raw_message.hpp`

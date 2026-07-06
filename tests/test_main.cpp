@@ -1,8 +1,6 @@
-#include <cstdio>
+#include <gtest/gtest.h>
 
 int main(int argc, char** argv) {
-    (void)argc;
-    (void)argv;
-    std::printf("fengchi placeholder tests\n");
-    return 0;
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }

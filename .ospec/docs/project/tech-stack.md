@@ -14,9 +14,9 @@ tags: ["project", "tech-stack", "architecture"]
 
 - cpp23
 - xmake
-- dpdk
+- dpdk（系统包，当前占位）
 - simdjson
 - gtest
 - benchmark
-- prometheus-cpp
-- ixwebsocket
+- prometheus-cpp（可选）
+- ixwebsocket（xmake 远程包 v12.0.0）

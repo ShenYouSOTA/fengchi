@@ -15,32 +15,38 @@ add_requires("dpdk", {system = true})
 add_requires("simdjson", {system = true})
 add_requires("gtest", {system = true})
 add_requires("benchmark", {system = true})
+add_requires("ixwebsocket", {configs = {ssl = "openssl", use_tls = true}})
 
--- Prometheus and WebSocket are optional in early phases
+-- Prometheus is optional in early phases
 add_requires("prometheus-cpp", {system = true, optional = true})
-add_requires("ixwebsocket", {system = true, optional = true})
 
 -- Main executable
 -- Placeholder: src/main.cpp must exist.  We create a minimal one if missing.
 target("fengchi")
     set_kind("binary")
     add_files("src/main.cpp")
+    add_files("src/source/*.cpp")
     add_includedirs("src", "include")
     add_packages("dpdk", "simdjson")
-    add_packages("prometheus-cpp", "ixwebsocket")
+    add_packages("prometheus-cpp")
+    add_packages("ixwebsocket")
 
 -- Unit tests
 target("fengchi-test")
     set_kind("binary")
     add_files("tests/*.cpp")
+    add_files("src/source/*.cpp")
     add_includedirs("src", "include")
     add_packages("dpdk", "simdjson", "gtest")
-    add_packages("prometheus-cpp", "ixwebsocket")
+    add_packages("prometheus-cpp")
+    add_packages("ixwebsocket")
 
 -- Micro-benchmarks
 target("fengchi-bench")
     set_kind("binary")
     add_files("benchmarks/*.cpp")
+    add_files("src/source/*.cpp")
     add_includedirs("src", "include")
     add_packages("dpdk", "simdjson", "benchmark")
-    add_packages("prometheus-cpp", "ixwebsocket")
+    add_packages("prometheus-cpp")
+    add_packages("ixwebsocket")

@@ -12,4 +12,4 @@ tags: ["project", "modules", "map"]
 
 ## 模块列表
 
-- 待补充
+- `source` — 数据接入层。当前实现 iTick WebSocket 数据源，负责连接、认证、订阅、心跳与原始消息回调。

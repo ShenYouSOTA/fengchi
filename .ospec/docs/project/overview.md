@@ -19,3 +19,4 @@ tags: ["project", "overview", "bootstrap"]
 - 保持项目知识文档与仓库真实状态一致
 - 建立分层 SKILL 体系
 - 使用 change workflow 管理需求交付
+- 完成第一个可运行的 iTick WebSocket 数据源，为 parser / transport 模块提供输入
