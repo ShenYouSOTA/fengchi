@@ -19,7 +19,7 @@ namespace {
 // static helper that mirrors the message construction logic and verify it
 // against simdjson.
 
-[[nodiscard]] std::string build_subscribe_json(const std::vector<std::string>& symbols,
+[[nodiscard]] std::string build_subscribe_json(const std::vector<std::string>&      symbols,
                                                const std::vector<SubscriptionType>& types) {
     std::string params;
     for (std::size_t i = 0; i < symbols.size(); ++i) {
@@ -33,8 +33,7 @@ namespace {
         types_str += to_string(types[i]);
     }
 
-    return std::string{"{\"ac\":\"subscribe\",\"params\":\""} + params +
-           "\",\"types\":\"" + types_str + "\"}";
+    return std::string{"{\"ac\":\"subscribe\",\"params\":\""} + params + "\",\"types\":\"" + types_str + "\"}";
 }
 
 [[nodiscard]] std::string build_ping_json(std::int64_t ts_ms) {
@@ -44,8 +43,8 @@ namespace {
 TEST(ITickMessageJson, SubscribeSingleSymbolAndType) {
     const std::string json = build_subscribe_json({"AAPL$US"}, {SubscriptionType::Quote});
 
-    simdjson::ondemand::parser parser;
-    simdjson::padded_string    padded{json};
+    simdjson::ondemand::parser   parser;
+    simdjson::padded_string      padded{json};
     simdjson::ondemand::document doc = parser.iterate(padded);
 
     EXPECT_EQ(std::string_view{doc["ac"]}, "subscribe");
@@ -54,12 +53,11 @@ TEST(ITickMessageJson, SubscribeSingleSymbolAndType) {
 }
 
 TEST(ITickMessageJson, SubscribeMultipleSymbolsAndTypes) {
-    const std::string json = build_subscribe_json(
-        {"AAPL$US", "TSLA$NASDAQ$US"},
-        {SubscriptionType::Quote, SubscriptionType::Depth});
+    const std::string json =
+        build_subscribe_json({"AAPL$US", "TSLA$NASDAQ$US"}, {SubscriptionType::Quote, SubscriptionType::Depth});
 
-    simdjson::ondemand::parser parser;
-    simdjson::padded_string    padded{json};
+    simdjson::ondemand::parser   parser;
+    simdjson::padded_string      padded{json};
     simdjson::ondemand::document doc = parser.iterate(padded);
 
     EXPECT_EQ(std::string_view{doc["ac"]}, "subscribe");
@@ -68,11 +66,11 @@ TEST(ITickMessageJson, SubscribeMultipleSymbolsAndTypes) {
 }
 
 TEST(ITickMessageJson, PingMessageContainsTimestamp) {
-    constexpr std::int64_t ts = 1731688569840LL;
+    constexpr std::int64_t ts   = 1731688569840LL;
     const std::string      json = build_ping_json(ts);
 
-    simdjson::ondemand::parser parser;
-    simdjson::padded_string    padded{json};
+    simdjson::ondemand::parser   parser;
+    simdjson::padded_string      padded{json};
     simdjson::ondemand::document doc = parser.iterate(padded);
 
     EXPECT_EQ(std::string_view{doc["ac"]}, "ping");
@@ -92,10 +90,10 @@ TEST(SourceConfig, DefaultsAreReasonable) {
 
 TEST(SourceConfig, CanOverrideFields) {
     SourceConfig cfg;
-    cfg.endpoint = "wss://example.com/stock";
-    cfg.token = "secret";
-    cfg.symbols = {"00700$HK"};
-    cfg.types = {SubscriptionType::Depth};
+    cfg.endpoint           = "wss://example.com/stock";
+    cfg.token              = "secret";
+    cfg.symbols            = {"00700$HK"};
+    cfg.types              = {SubscriptionType::Depth};
     cfg.heartbeat_interval = std::chrono::seconds{10};
 
     EXPECT_EQ(cfg.endpoint, "wss://example.com/stock");
@@ -119,7 +117,7 @@ TEST(RawMessageView, EmptyDefault) {
 
 TEST(RawMessageView, AsStringView) {
     constexpr std::string_view payload = "hello";
-    RawMessageView view;
+    RawMessageView             view;
     view.data = reinterpret_cast<const std::byte*>(payload.data());
     view.size = payload.size();
 

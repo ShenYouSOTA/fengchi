@@ -2,6 +2,17 @@
 build/
 .xmake/
 .cache/
+compile_commands.json
+
+# CI local runner / artifacts
+.act/
+*.profraw
+*.profdata
+
+# Python caches (scripts/)
+__pycache__/
+*.pyc
+.pytest_cache/
 
 # IDE
 .vscode/

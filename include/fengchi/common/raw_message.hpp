@@ -13,8 +13,8 @@ namespace fengchi {
 // IMPORTANT: The view is valid only for the duration of the callback invocation.
 //            Consumers must copy any data they need to retain beyond the callback.
 struct RawMessageView {
-    const std::byte* data = nullptr;
-    std::size_t      size = 0;
+    const std::byte* data        = nullptr;
+    std::size_t      size        = 0;
     std::uint64_t    received_ns = 0; // arrival timestamp (steady clock)
 
     [[nodiscard]] constexpr bool empty() const noexcept { return size == 0 || data == nullptr; }

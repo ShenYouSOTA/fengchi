@@ -65,3 +65,10 @@ xmake clean        # clean build artifacts
 - WSL2 无 PCIe NIC 透传，只能使用 DPDK 虚拟 PMD（`net_pcap`、`net_tap`、`net_virtio`、`net_vdev_netvsc`）。
 - 本地开发目标：跑通 DPDK API、无锁队列、协议解析、可观测性；不承诺微秒级延迟。
 - 真实低延迟验证需云实例（AWS c5n / Hetzner CX23 / Kimsufi KS-B）或裸金属环境。
+
+## Know-how & pitfalls
+- 开发过程中遇到的重要 know-how、踩坑记录统一沉淀到 `docs/pitfalls/`。
+- 每个条目一事一文，包含：现象、根因、解决命令、相关文件。
+- 如果问题已通过脚本 / 配置自动化，说明对应的 recipe 或 workflow。
+- 示例：`clangd 找不到 fengchi/xxx 头文件` → 见 `docs/pitfalls/compile-commands-for-clangd.md`。
+

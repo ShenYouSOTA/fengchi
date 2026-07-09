@@ -14,8 +14,8 @@ namespace {
 
 [[nodiscard]] std::uint64_t now_ns() {
     return static_cast<std::uint64_t>(
-        std::chrono::duration_cast<std::chrono::nanoseconds>(
-            std::chrono::steady_clock::now().time_since_epoch()).count());
+        std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch())
+            .count());
 }
 
 [[nodiscard]] std::string json_escape(std::string_view s) {
@@ -23,14 +23,14 @@ namespace {
     out.reserve(s.size());
     for (char c : s) {
         switch (c) {
-            case '"':  out += "\\\""; break;
-            case '\\': out += "\\\\"; break;
-            case '\b': out += "\\b";  break;
-            case '\f': out += "\\f";  break;
-            case '\n': out += "\\n";  break;
-            case '\r': out += "\\r";  break;
-            case '\t': out += "\\t";  break;
-            default:   out += c;      break;
+        case '"': out += "\\\""; break;
+        case '\\': out += "\\\\"; break;
+        case '\b': out += "\\b"; break;
+        case '\f': out += "\\f"; break;
+        case '\n': out += "\\n"; break;
+        case '\r': out += "\\r"; break;
+        case '\t': out += "\\t"; break;
+        default: out += c; break;
         }
     }
     return out;
@@ -60,7 +60,7 @@ bool ITickWebSocketSource::start() {
     }
 
     // Reset promise so that a previous failed attempt does not poison futures.
-    auth_promise_ = std::promise<bool>{};
+    auth_promise_                 = std::promise<bool>{};
     std::future<bool> auth_future = auth_promise_.get_future();
 
     ws_->setUrl(cfg_.endpoint);
@@ -71,23 +71,20 @@ bool ITickWebSocketSource::start() {
         if (!msg) return;
 
         switch (msg->type) {
-            case ix::WebSocketMessageType::Open:
-                std::fprintf(stderr, "[itick] connected to %s\n", cfg_.endpoint.c_str());
-                break;
-            case ix::WebSocketMessageType::Close:
-                running_ = false;
-                authenticated_ = false;
-                heartbeat_cv_.notify_one();
-                break;
-            case ix::WebSocketMessageType::Error:
-                std::fprintf(stderr, "[itick] error: %s\n", msg->errorInfo.reason.c_str());
-                resolve_auth(false);
-                break;
-            case ix::WebSocketMessageType::Message:
-                on_message(msg->str);
-                break;
-            default:
-                break;
+        case ix::WebSocketMessageType::Open:
+            std::fprintf(stderr, "[itick] connected to %s\n", cfg_.endpoint.c_str());
+            break;
+        case ix::WebSocketMessageType::Close:
+            running_       = false;
+            authenticated_ = false;
+            heartbeat_cv_.notify_one();
+            break;
+        case ix::WebSocketMessageType::Error:
+            std::fprintf(stderr, "[itick] error: %s\n", msg->errorInfo.reason.c_str());
+            resolve_auth(false);
+            break;
+        case ix::WebSocketMessageType::Message: on_message(msg->str); break;
+        default: break;
         }
     });
 
@@ -111,7 +108,7 @@ bool ITickWebSocketSource::start() {
 
 void ITickWebSocketSource::stop() {
     std::call_once(stop_once_, [this] {
-        running_ = false;
+        running_       = false;
         authenticated_ = false;
         heartbeat_cv_.notify_one();
         if (ws_) {
@@ -123,8 +120,8 @@ void ITickWebSocketSource::stop() {
     });
 }
 
-bool ITickWebSocketSource::subscribe(const std::vector<std::string>& symbols,
-                                      const std::vector<SubscriptionType>& types) {
+bool ITickWebSocketSource::subscribe(const std::vector<std::string>&      symbols,
+                                     const std::vector<SubscriptionType>& types) {
     if (!running_ || !authenticated_ || symbols.empty() || types.empty()) {
         return false;
     }
@@ -140,8 +137,9 @@ void ITickWebSocketSource::run_heartbeat() {
         heartbeat_cv_.wait_for(lock, cfg_.heartbeat_interval, [this] { return !running_.load(); });
         if (!running_) break;
 
-        const auto now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::system_clock::now().time_since_epoch()).count();
+        const auto now_ms =
+            std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch())
+                .count();
 
         std::ostringstream oss;
         oss << "{\"ac\":\"ping\",\"params\":\"" << now_ms << "\"}";
@@ -171,8 +169,8 @@ void ITickWebSocketSource::on_message(std::string_view payload) {
 
     if (local_handler) {
         RawMessageView view;
-        view.data = reinterpret_cast<const std::byte*>(payload.data());
-        view.size = payload.size();
+        view.data        = reinterpret_cast<const std::byte*>(payload.data());
+        view.size        = payload.size();
         view.received_ns = now_ns();
         local_handler(view);
     }
@@ -186,9 +184,8 @@ void ITickWebSocketSource::resolve_auth(bool success) {
     }
 }
 
-std::string ITickWebSocketSource::build_subscribe_message(
-    const std::vector<std::string>& symbols,
-    const std::vector<SubscriptionType>& types) const {
+std::string ITickWebSocketSource::build_subscribe_message(const std::vector<std::string>&      symbols,
+                                                          const std::vector<SubscriptionType>& types) const {
 
     std::ostringstream oss;
     oss << "{\"ac\":\"subscribe\",\"params\":\"";

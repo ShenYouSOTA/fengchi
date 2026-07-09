@@ -21,7 +21,7 @@ struct SourceConfig {
     std::string token;
 
     // Symbol format: symbol$region or symbol$exchange$region.
-    std::vector<std::string> symbols;
+    std::vector<std::string>      symbols;
     std::vector<SubscriptionType> types = {SubscriptionType::Quote};
 
     // Heartbeat interval. iTick requires at least one ping every 60 seconds.
@@ -34,10 +34,10 @@ struct SourceConfig {
 
 [[nodiscard]] constexpr std::string_view to_string(SubscriptionType t) noexcept {
     switch (t) {
-        case SubscriptionType::Quote:  return "quote";
-        case SubscriptionType::Depth:  return "depth";
-        case SubscriptionType::Tick:   return "tick";
-        case SubscriptionType::Kline:  return "kline";
+    case SubscriptionType::Quote: return "quote";
+    case SubscriptionType::Depth: return "depth";
+    case SubscriptionType::Tick: return "tick";
+    case SubscriptionType::Kline: return "kline";
     }
     return "quote";
 }
