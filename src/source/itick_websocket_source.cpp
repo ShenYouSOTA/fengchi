@@ -18,24 +18,6 @@ namespace {
             .count());
 }
 
-[[nodiscard]] std::string json_escape(std::string_view s) {
-    std::string out;
-    out.reserve(s.size());
-    for (char c : s) {
-        switch (c) {
-        case '"': out += "\\\""; break;
-        case '\\': out += "\\\\"; break;
-        case '\b': out += "\\b"; break;
-        case '\f': out += "\\f"; break;
-        case '\n': out += "\\n"; break;
-        case '\r': out += "\\r"; break;
-        case '\t': out += "\\t"; break;
-        default: out += c; break;
-        }
-    }
-    return out;
-}
-
 } // namespace
 
 ITickWebSocketSource::ITickWebSocketSource(SourceConfig cfg)
@@ -125,7 +107,7 @@ bool ITickWebSocketSource::subscribe(const std::vector<std::string>&      symbol
     if (!running_ || !authenticated_ || symbols.empty() || types.empty()) {
         return false;
     }
-    const std::string msg = build_subscribe_message(symbols, types);
+    const std::string msg = protocol_.subscribe(symbols, types);
     return ws_->send(msg).success;
 }
 
@@ -141,9 +123,7 @@ void ITickWebSocketSource::run_heartbeat() {
             std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch())
                 .count();
 
-        std::ostringstream oss;
-        oss << "{\"ac\":\"ping\",\"params\":\"" << now_ms << "\"}";
-        ws_->send(oss.str());
+        ws_->send(protocol_.ping(now_ms));
     }
 }
 
@@ -182,26 +162,6 @@ void ITickWebSocketSource::resolve_auth(bool success) {
     } catch (...) {
         // promise already satisfied on reconnect or duplicate events; ignore
     }
-}
-
-std::string ITickWebSocketSource::build_subscribe_message(const std::vector<std::string>&      symbols,
-                                                          const std::vector<SubscriptionType>& types) const {
-
-    std::ostringstream oss;
-    oss << "{\"ac\":\"subscribe\",\"params\":\"";
-
-    for (std::size_t i = 0; i < symbols.size(); ++i) {
-        if (i > 0) oss << ',';
-        oss << json_escape(symbols[i]);
-    }
-    oss << "\",\"types\":\"";
-
-    for (std::size_t i = 0; i < types.size(); ++i) {
-        if (i > 0) oss << ',';
-        oss << to_string(types[i]);
-    }
-    oss << "\"}";
-    return oss.str();
 }
 
 } // namespace fengchi

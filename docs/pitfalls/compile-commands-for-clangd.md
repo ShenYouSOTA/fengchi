@@ -14,7 +14,8 @@ Use of undeclared identifier 'SubscriptionType'
 
 ## 根因
 
-clangd 不了解 xmake 的 include 路径。`xmake.lua` 里写了 `add_includedirs("src", "include")`，但 LSP 没有主动读取 xmake.lua，需要一份 `compile_commands.json` 告诉它每个文件的编译参数。
+clangd 不了解 xmake 的 include 路径。`xmake.lua` 里写了 `add_includedirs("src", "include")`，
+但 LSP 没有主动读取 xmake.lua，需要一份 `compile_commands.json` 告诉它每个文件的编译参数。
 
 ## 解决
 

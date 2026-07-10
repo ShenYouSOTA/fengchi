@@ -123,5 +123,43 @@ TEST(SpscRing, MultiThreadedSpsc) {
     EXPECT_EQ(last, static_cast<std::uint64_t>(kCount - 1));
 }
 
+TEST(SpscRing, ConcurrentProducerConsumerCanStopAndDrain) {
+    SpscRing<std::uint64_t, 1024> ring;
+    std::atomic<bool>             stop{false};
+
+    std::thread producer([&ring, &stop] {
+        std::uint64_t i = 0;
+        while (!stop.load(std::memory_order_acquire)) {
+            if (ring.enqueue(i)) {
+                ++i;
+            } else {
+                std::this_thread::yield();
+            }
+        }
+    });
+
+    std::size_t received = 0;
+    std::thread consumer([&ring, &stop, &received] {
+        std::uint64_t value = 0;
+        while (!stop.load(std::memory_order_acquire) || !ring.empty()) {
+            if (ring.try_dequeue(value)) {
+                ++received;
+            } else {
+                std::this_thread::yield();
+            }
+        }
+    });
+
+    // Let the producer/consumer run briefly, then signal stop and drain.
+    std::this_thread::sleep_for(std::chrono::milliseconds{10});
+    stop.store(true, std::memory_order_release);
+
+    producer.join();
+    consumer.join();
+
+    EXPECT_GT(received, 0u);
+    EXPECT_TRUE(ring.empty());
+}
+
 } // namespace
 } // namespace fengchi

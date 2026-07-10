@@ -1,5 +1,6 @@
 #include "fengchi/common/market_data.hpp"
 #include "fengchi/parser/json_parser.hpp"
+#include "testing/parse_helpers.hpp"
 
 #include <gtest/gtest.h>
 
@@ -22,10 +23,11 @@ constexpr std::string_view kKlineJson =
 
 TEST(JsonParser, ParseTick) {
     JsonParser parser;
-    auto       result = parser.parse(kTickJson);
-    ASSERT_TRUE(result.has_value()) << static_cast<int>(result.error());
-    EXPECT_EQ(result->type, MarketDataType::Tick);
-    const auto& tick = std::get<TickData>(result->data);
+    auto       packet = testing::ParseOk(parser, kTickJson);
+    ASSERT_TRUE(packet.has_value());
+
+    EXPECT_EQ(packet->type, MarketDataType::Tick);
+    const auto& tick = std::get<TickData>(packet->data);
     EXPECT_EQ(tick.symbol, "AAPL");
     EXPECT_EQ(tick.region, "US");
     EXPECT_EQ(tick.exchange, "NASDAQ");
@@ -38,10 +40,11 @@ TEST(JsonParser, ParseTick) {
 
 TEST(JsonParser, ParseQuote) {
     JsonParser parser;
-    auto       result = parser.parse(kQuoteJson);
-    ASSERT_TRUE(result.has_value()) << static_cast<int>(result.error());
-    EXPECT_EQ(result->type, MarketDataType::Quote);
-    const auto& quote = std::get<QuoteData>(result->data);
+    auto       packet = testing::ParseOk(parser, kQuoteJson);
+    ASSERT_TRUE(packet.has_value());
+
+    EXPECT_EQ(packet->type, MarketDataType::Quote);
+    const auto& quote = std::get<QuoteData>(packet->data);
     EXPECT_EQ(quote.symbol, "AAPL");
     EXPECT_EQ(quote.region, "US");
     EXPECT_EQ(quote.exchange, "NASDAQ");
@@ -59,10 +62,11 @@ TEST(JsonParser, ParseQuote) {
 
 TEST(JsonParser, ParseDepth) {
     JsonParser parser;
-    auto       result = parser.parse(kDepthJson);
-    ASSERT_TRUE(result.has_value()) << static_cast<int>(result.error());
-    EXPECT_EQ(result->type, MarketDataType::Depth);
-    const auto& depth = std::get<DepthData>(result->data);
+    auto       packet = testing::ParseOk(parser, kDepthJson);
+    ASSERT_TRUE(packet.has_value());
+
+    EXPECT_EQ(packet->type, MarketDataType::Depth);
+    const auto& depth = std::get<DepthData>(packet->data);
     EXPECT_EQ(depth.symbol, "AAPL");
     EXPECT_EQ(depth.region, "US");
     EXPECT_EQ(depth.exchange, "NASDAQ");
@@ -78,10 +82,11 @@ TEST(JsonParser, ParseDepth) {
 
 TEST(JsonParser, ParseKline) {
     JsonParser parser;
-    auto       result = parser.parse(kKlineJson);
-    ASSERT_TRUE(result.has_value()) << static_cast<int>(result.error());
-    EXPECT_EQ(result->type, MarketDataType::Kline);
-    const auto& kline = std::get<KlineData>(result->data);
+    auto       packet = testing::ParseOk(parser, kKlineJson);
+    ASSERT_TRUE(packet.has_value());
+
+    EXPECT_EQ(packet->type, MarketDataType::Kline);
+    const auto& kline = std::get<KlineData>(packet->data);
     EXPECT_EQ(kline.symbol, "AAPL");
     EXPECT_EQ(kline.region, "US");
     EXPECT_EQ(kline.exchange, "NASDAQ");
@@ -97,59 +102,46 @@ TEST(JsonParser, ParseKline) {
 
 TEST(JsonParser, MissingTypeReturnsMissingType) {
     JsonParser parser;
-    auto       result = parser.parse(R"({"code":1,"data":{"s":"AAPL","r":"US"}})");
-    ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), ParseError::MissingType);
+    EXPECT_TRUE(testing::ParseError(parser, R"({"code":1,"data":{"s":"AAPL","r":"US"}})", ParseError::MissingType));
 }
 
 TEST(JsonParser, UnknownTypeReturnsUnknownType) {
     JsonParser parser;
-    auto       result = parser.parse(R"({"code":1,"data":{"s":"AAPL","type":"news"}})");
-    ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), ParseError::UnknownType);
+    EXPECT_TRUE(testing::ParseError(parser, R"({"code":1,"data":{"s":"AAPL","type":"news"}})", ParseError::UnknownType));
 }
 
 TEST(JsonParser, MissingSymbolReturnsMissingSymbol) {
     JsonParser parser;
-    auto       result = parser.parse(R"({"code":1,"data":{"type":"tick","r":"US"}})");
-    ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), ParseError::MissingSymbol);
+    EXPECT_TRUE(testing::ParseError(parser, R"({"code":1,"data":{"type":"tick","r":"US"}})", ParseError::MissingSymbol));
 }
 
 TEST(JsonParser, InvalidJsonReturnsInvalidJson) {
     JsonParser parser;
-    auto       result = parser.parse("this is not json");
-    ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), ParseError::InvalidJson);
+    EXPECT_TRUE(testing::ParseError(parser, "this is not json", ParseError::InvalidJson));
 }
 
 TEST(JsonParser, EmptyPayloadReturnsEmptyInput) {
     JsonParser parser;
-    auto       result = parser.parse("");
-    ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), ParseError::EmptyInput);
+    EXPECT_TRUE(testing::ParseError(parser, "", ParseError::EmptyInput));
 }
 
 TEST(JsonParser, OversizedPayloadReturnsOversizedPayload) {
     JsonParser parser{32};
-    auto       result = parser.parse(std::string(64, 'x'));
-    ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), ParseError::OversizedPayload);
+    EXPECT_TRUE(testing::ParseError(parser, std::string(64, 'x'), ParseError::OversizedPayload));
 }
 
 TEST(JsonParser, MissingDataFieldReturnsMissingRequiredFields) {
     JsonParser parser;
-    auto       result = parser.parse(R"({"code":1,"s":"AAPL"})");
-    ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), ParseError::MissingRequiredFields);
+    EXPECT_TRUE(testing::ParseError(parser, R"({"code":1,"s":"AAPL"})", ParseError::MissingRequiredFields));
 }
 
 TEST(JsonParser, MissingOptionalFieldsStillParses) {
     JsonParser parser;
-    auto       result = parser.parse(R"({"code":1,"data":{"s":"AAPL","r":"US","type":"quote","ld":100.0}})");
-    ASSERT_TRUE(result.has_value()) << static_cast<int>(result.error());
-    EXPECT_EQ(result->type, MarketDataType::Quote);
-    const auto& quote = std::get<QuoteData>(result->data);
+    auto       packet = testing::ParseOk(parser, R"({"code":1,"data":{"s":"AAPL","r":"US","type":"quote","ld":100.0}})");
+    ASSERT_TRUE(packet.has_value());
+
+    EXPECT_EQ(packet->type, MarketDataType::Quote);
+    const auto& quote = std::get<QuoteData>(packet->data);
     EXPECT_EQ(quote.symbol, "AAPL");
     EXPECT_DOUBLE_EQ(quote.last_price, 100.0);
     EXPECT_DOUBLE_EQ(quote.open, 0.0);
@@ -157,9 +149,10 @@ TEST(JsonParser, MissingOptionalFieldsStillParses) {
 
 TEST(JsonParser, EmptyDepthArraysAreValid) {
     JsonParser parser;
-    auto       result = parser.parse(R"({"code":1,"data":{"s":"AAPL","r":"US","a":[],"b":[],"type":"depth"}})");
-    ASSERT_TRUE(result.has_value()) << static_cast<int>(result.error());
-    const auto& depth = std::get<DepthData>(result->data);
+    auto       packet = testing::ParseOk(parser, R"({"code":1,"data":{"s":"AAPL","r":"US","a":[],"b":[],"type":"depth"}})");
+    ASSERT_TRUE(packet.has_value());
+
+    const auto& depth = std::get<DepthData>(packet->data);
     EXPECT_TRUE(depth.asks.empty());
     EXPECT_TRUE(depth.bids.empty());
 }

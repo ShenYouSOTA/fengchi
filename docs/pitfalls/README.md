@@ -5,6 +5,10 @@
 ## 当前条目
 
 - [clangd 找不到 fengchi/xxx 头文件](./compile-commands-for-clangd.md)
+- [数据源接口与管道编排重复](./extract-source-seam-pipeline.md)
+- [DPDK 源同时负责 EAL、端口、消息分发](./dpdk-eal-port-separation.md)
+- [协议构造 / JSON 字段读取逻辑无法单独测试](./extract-testable-protocol-json-helpers.md)
+- [测试和 benchmark 里重复造 pcap / RawMessageView](./test-benchmark-shared-fixtures.md)
 
 ## 新增条目的原则
 

@@ -1,46 +1,27 @@
 #include "fengchi/consumer/print_consumer.hpp"
 #include "fengchi/parser/json_parser.hpp"
+#include "fengchi/pipeline/pipeline.hpp"
 #include "fengchi/source/dpdk_pcap_source.hpp"
 #include "fengchi/source/dpdk_source_config.hpp"
 #include "fengchi/source/itick_websocket_source.hpp"
 #include "fengchi/transport/spsc_ring.hpp"
 
-#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
 #include <string>
 #include <string_view>
-#include <thread>
 
 namespace {
 
 using Ring = fengchi::SpscRing<fengchi::MarketDataPacket, 65536>;
 
-struct PipelineCounters {
-    std::atomic<std::uint64_t> message_count{0};
-    std::atomic<std::uint64_t> parse_failure_count{0};
-    std::atomic<std::uint64_t> enqueue_drop_count{0};
-};
-
-void run_consumer(Ring& ring, fengchi::IConsumer& consumer, std::atomic<bool>& running) {
-    while (running.load(std::memory_order_acquire)) {
-        fengchi::MarketDataPacket packet;
-        if (ring.try_dequeue(packet)) {
-            consumer.on_data(packet);
-        } else {
-            consumer.on_idle();
-            std::this_thread::yield();
-        }
-    }
-
-    fengchi::MarketDataPacket packet;
-    while (ring.try_dequeue(packet)) {
-        consumer.on_data(packet);
-    }
-}
-
+/**
+ * Run the WebSocket pipeline against iTick's free endpoint.
+ * The first argument is the API token; the optional second argument is the
+ * symbol to subscribe to (defaults to AAPL$US).
+ */
 void run_websocket_pipeline(int argc, char** argv) {
     const char* token  = argv[1];
     const char* symbol = (argc >= 3) ? argv[2] : "AAPL$US";
@@ -52,99 +33,54 @@ void run_websocket_pipeline(int argc, char** argv) {
 
     fengchi::ITickWebSocketSource source(cfg);
     fengchi::JsonParser           parser;
+    Ring                          ring;
+    fengchi::PrintConsumer        consumer{1};
 
-    auto                   ring = std::make_unique<Ring>();
-    fengchi::PrintConsumer consumer{1};
-    PipelineCounters       counters;
-    std::atomic<bool>      running{true};
-
-    source.set_message_handler([&](const fengchi::RawMessageView& msg) {
-        ++counters.message_count;
-        auto result = parser.parse(msg);
-        if (!result) {
-            ++counters.parse_failure_count;
-            return;
-        }
-        if (!ring->enqueue(*result)) {
-            ++counters.enqueue_drop_count;
-        }
-    });
+    fengchi::Pipeline pipeline(source, parser, ring, consumer);
 
     std::fprintf(stderr, "[fengchi] websocket connecting to %s for %s\n", cfg.endpoint.c_str(), symbol);
-    if (!source.start()) {
-        std::fprintf(stderr, "[fengchi] failed to connect or authenticate\n");
-        running.store(false, std::memory_order_release);
+    if (!pipeline.run_for(std::chrono::seconds{90}, cfg.symbols, cfg.types)) {
+        std::fprintf(stderr, "[fengchi] failed to connect or subscribe\n");
         return;
     }
 
-    if (!source.subscribe(cfg.symbols, cfg.types)) {
-        std::fprintf(stderr, "[fengchi] failed to subscribe\n");
-        running.store(false, std::memory_order_release);
-        source.stop();
-        return;
-    }
-
-    std::fprintf(stderr, "[fengchi] running for 90 seconds...\n");
-    std::thread consumer_thread(run_consumer, std::ref(*ring), std::ref(consumer), std::ref(running));
-
-    std::this_thread::sleep_for(std::chrono::seconds{90});
-
-    running.store(false, std::memory_order_release);
-    source.stop();
-    if (consumer_thread.joinable()) {
-        consumer_thread.join();
-    }
-
-    std::fprintf(stderr, "[fengchi] received %llu, parse failures %llu, drops %llu, consumed %llu\n",
+    const auto& counters = pipeline.counters();
+    std::fprintf(stderr,
+                 "[fengchi] received %llu, parse failures %llu, drops %llu, consumed %llu\n",
                  static_cast<unsigned long long>(counters.message_count.load()),
                  static_cast<unsigned long long>(counters.parse_failure_count.load()),
                  static_cast<unsigned long long>(counters.enqueue_drop_count.load()),
                  static_cast<unsigned long long>(consumer.received_count()));
 }
 
+/**
+ * Run the DPDK pcap replay pipeline.
+ * The given pcap file is replayed through the net_pcap virtual PMD for a
+ * fixed duration. This mode is intended for local development and correctness
+ * validation where no real NIC is available.
+ */
 void run_dpdk_pcap_pipeline(const char* pcap_file) {
     std::fprintf(stderr, "[fengchi] entering DPDK pcap pipeline\n");
+
     fengchi::DpdkSourceConfig cfg;
     cfg.pcap_file = pcap_file;
 
     fengchi::DpdkPcapSource source(cfg);
     fengchi::JsonParser     parser;
+    Ring                    ring;
+    fengchi::PrintConsumer  consumer{1};
 
-    auto                   ring = std::make_unique<Ring>();
-    fengchi::PrintConsumer consumer{1};
-    PipelineCounters       counters;
-    std::atomic<bool>      running{true};
-
-    source.set_message_handler([&](const fengchi::RawMessageView& msg) {
-        ++counters.message_count;
-        auto result = parser.parse(msg);
-        if (!result) {
-            ++counters.parse_failure_count;
-            return;
-        }
-        if (!ring->enqueue(*result)) {
-            ++counters.enqueue_drop_count;
-        }
-    });
+    fengchi::Pipeline pipeline(source, parser, ring, consumer);
 
     std::fprintf(stderr, "[fengchi] dpdk pcap replay from %s\n", pcap_file);
-    if (!source.start()) {
+    if (!pipeline.run_for(std::chrono::seconds{10})) {
         std::fprintf(stderr, "[fengchi] failed to start DPDK source\n");
-        running.store(false, std::memory_order_release);
         return;
     }
-    std::fprintf(stderr, "[fengchi] DPDK source started, running for 10 seconds...\n");
-    std::thread consumer_thread(run_consumer, std::ref(*ring), std::ref(consumer), std::ref(running));
 
-    std::this_thread::sleep_for(std::chrono::seconds{10});
-
-    running.store(false, std::memory_order_release);
-    source.stop();
-    if (consumer_thread.joinable()) {
-        consumer_thread.join();
-    }
-
-    std::fprintf(stderr, "[fengchi] received %llu, parse failures %llu, drops %llu, consumed %llu\n",
+    const auto& counters = pipeline.counters();
+    std::fprintf(stderr,
+                 "[fengchi] received %llu, parse failures %llu, drops %llu, consumed %llu\n",
                  static_cast<unsigned long long>(counters.message_count.load()),
                  static_cast<unsigned long long>(counters.parse_failure_count.load()),
                  static_cast<unsigned long long>(counters.enqueue_drop_count.load()),

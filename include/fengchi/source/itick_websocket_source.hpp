@@ -1,6 +1,8 @@
 #pragma once
 
 #include "fengchi/common/raw_message.hpp"
+#include "fengchi/source/isource.hpp"
+#include "fengchi/source/itick_protocol.hpp"
 #include "fengchi/source/source_config.hpp"
 
 #include <atomic>
@@ -19,11 +21,8 @@ class WebSocket;
 
 namespace fengchi {
 
-// Callback signature used by the source to hand raw messages to consumers.
-using SourceMessageHandler = std::function<void(const RawMessageView&)>;
-
 // A non-DPDK market data source that connects to iTick's WebSocket endpoint.
-class ITickWebSocketSource {
+class ITickWebSocketSource : public ISource {
   public:
     explicit ITickWebSocketSource(SourceConfig cfg);
     ~ITickWebSocketSource();
@@ -33,28 +32,28 @@ class ITickWebSocketSource {
     ITickWebSocketSource& operator=(const ITickWebSocketSource&) = delete;
 
     // Install the callback before starting. Must not be changed while running.
-    void set_message_handler(SourceMessageHandler handler);
+    void set_message_handler(SourceMessageHandler handler) override;
 
     // Establish connection and start background threads (heartbeat + event loop).
     // Returns true if the synchronous connect succeeded and auth was accepted.
-    [[nodiscard]] bool start();
+    [[nodiscard]] bool start() override;
 
     // Gracefully stop the source. Blocks until background threads join.
-    void stop();
+    void stop() override;
 
     // Send a subscribe message synchronously.
-    [[nodiscard]] bool subscribe(const std::vector<std::string>& symbols, const std::vector<SubscriptionType>& types);
+    [[nodiscard]] bool subscribe(const std::vector<std::string>& symbols,
+                                 const std::vector<SubscriptionType>& types) override;
 
-    [[nodiscard]] bool running() const noexcept;
+    [[nodiscard]] bool running() const noexcept override;
 
   private:
     void                      run_heartbeat();
     void                      on_message(std::string_view payload);
     void                      resolve_auth(bool success);
-    [[nodiscard]] std::string build_subscribe_message(const std::vector<std::string>&      symbols,
-                                                      const std::vector<SubscriptionType>& types) const;
 
     SourceConfig         cfg_;
+    ITickProtocol        protocol_;
     SourceMessageHandler handler_;
 
     std::unique_ptr<ix::WebSocket> ws_;

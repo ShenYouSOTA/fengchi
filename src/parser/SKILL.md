@@ -65,11 +65,12 @@ xmake run fengchi -- <token> [symbol]
 
 ## 测试与性能
 
-- 单元测试：`tests/parser_test.cpp`
+- 单元测试：`tests/parser_test.cpp`，使用 `tests/testing/parse_helpers.hpp` 中的 `ParseOk` / `ParseError` 辅助函数。
 - 微基准：`benchmarks/bench_main.cpp` 中的 `BM_Parse*WithJsonParser`
 - 运行：
   ```bash
   xmake test
+  xmake run fengchi-test --gtest_filter=JsonParser.*
   xmake run fengchi-bench
   ```
 

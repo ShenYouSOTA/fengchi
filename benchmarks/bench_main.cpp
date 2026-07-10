@@ -3,7 +3,10 @@
 #include "fengchi/common/raw_message.hpp"
 #include "fengchi/parser/json_parser.hpp"
 #include "fengchi/source/dpdk_packet_utils.hpp"
+#include "fengchi/source/itick_protocol.hpp"
 #include "fengchi/source/source_config.hpp"
+#include "fengchi/testing/pcap_builder.hpp"
+#include "fengchi/testing/raw_message_helpers.hpp"
 #include "fengchi/transport/spsc_ring.hpp"
 
 #include <simdjson.h>
@@ -14,12 +17,7 @@
 namespace fengchi {
 namespace {
 
-RawMessageView make_view(std::string_view payload) {
-    RawMessageView view;
-    view.data = reinterpret_cast<const std::byte*>(payload.data());
-    view.size = payload.size();
-    return view;
-}
+using testing::make_view;
 
 void BM_RawMessageViewAsStringView(benchmark::State& state) {
     const char*    payload = "{\"code\":1,\"data\":{\"s\":\"AAPL\",\"type\":\"quote\"}}";
@@ -35,20 +33,10 @@ BENCHMARK(BM_RawMessageViewAsStringView);
 void BM_BuildSubscribeMessage(benchmark::State& state) {
     const std::vector<std::string>      symbols = {"AAPL$US", "TSLA$NASDAQ$US"};
     const std::vector<SubscriptionType> types   = {SubscriptionType::Quote, SubscriptionType::Depth};
+    const ITickProtocol                 protocol;
 
     for (auto _ : state) {
-        std::string params;
-        for (std::size_t i = 0; i < symbols.size(); ++i) {
-            if (i > 0) params += ',';
-            params += symbols[i];
-        }
-        std::string types_str;
-        for (std::size_t i = 0; i < types.size(); ++i) {
-            if (i > 0) types_str += ',';
-            types_str += to_string(types[i]);
-        }
-        std::string json =
-            std::string{"{\"ac\":\"subscribe\",\"params\":\""} + params + "\",\"types\":\"" + types_str + "\"}";
+        std::string json = protocol.subscribe(symbols, types);
         benchmark::DoNotOptimize(json.data());
     }
 }
@@ -165,40 +153,8 @@ void BM_SpscRingTwoThreadTransfer(benchmark::State& state) {
 BENCHMARK(BM_SpscRingTwoThreadTransfer);
 
 void BM_ExtractUdpPayload(benchmark::State& state) {
-    // Minimal Ethernet/IPv4/UDP packet carrying a small JSON payload.
-    const std::string         payload = R"({"code":1,"data":{"s":"AAPL","type":"quote","ld":100.0}})";
-    std::vector<std::uint8_t> packet;
-    packet.insert(packet.end(), 6, 0); // dst
-    packet.insert(packet.end(), 6, 0); // src
-    packet.push_back(0x08);
-    packet.push_back(0x00); // ethertype IPv4
-    packet.push_back(0x45); // version + IHL
-    packet.push_back(0);    // TOS
-    const std::uint16_t total_len = 20 + 8 + payload.size();
-    packet.push_back(static_cast<std::uint8_t>(total_len >> 8));
-    packet.push_back(static_cast<std::uint8_t>(total_len & 0xFF));
-    packet.insert(packet.end(), 2, 0); // ID
-    packet.insert(packet.end(), 2, 0); // flags/frag
-    packet.push_back(64);              // TTL
-    packet.push_back(17);              // UDP
-    packet.insert(packet.end(), 2, 0); // checksum
-    packet.push_back(192);
-    packet.push_back(168);
-    packet.push_back(1);
-    packet.push_back(1);
-    packet.push_back(192);
-    packet.push_back(168);
-    packet.push_back(2);
-    packet.push_back(2);
-    packet.push_back(static_cast<std::uint8_t>(12345 >> 8));
-    packet.push_back(static_cast<std::uint8_t>(12345 & 0xFF));
-    packet.push_back(static_cast<std::uint8_t>(54321 >> 8));
-    packet.push_back(static_cast<std::uint8_t>(54321 & 0xFF));
-    const std::uint16_t udp_len = 8 + payload.size();
-    packet.push_back(static_cast<std::uint8_t>(udp_len >> 8));
-    packet.push_back(static_cast<std::uint8_t>(udp_len & 0xFF));
-    packet.insert(packet.end(), 2, 0); // UDP checksum
-    packet.insert(packet.end(), payload.begin(), payload.end());
+    const std::string payload = R"({"code":1,"data":{"s":"AAPL","type":"quote","ld":100.0}})";
+    const auto        packet  = testing::build_udp_packet(payload);
 
     for (auto _ : state) {
         auto view = extract_udp_payload(packet.data(), packet.size());

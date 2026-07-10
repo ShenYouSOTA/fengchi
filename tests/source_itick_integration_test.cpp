@@ -1,4 +1,5 @@
 #include "fengchi/source/itick_websocket_source.hpp"
+#include "testing/wait_utils.hpp"
 
 #include <ixwebsocket/IXWebSocketServer.h>
 
@@ -41,13 +42,23 @@ class ITickWebSocketIntegrationTest : public ::testing::Test {
 
                     if (msg->str.find("\"ac\":\"ping\"") != std::string::npos) {
                         client->send(R"({"resAc":"pong","data":{"params":"0"}})");
+                        {
+                            std::lock_guard<std::mutex> lock(ping_mutex_);
+                            ping_received_ = true;
+                        }
+                        ping_cv_.notify_one();
                     } else if (msg->str.find("\"ac\":\"subscribe\"") != std::string::npos) {
                         client->send(R"({"code":1,"resAc":"subscribe","msg":"subscribe "
                                                 "Successfully"})");
                         // Push a synthetic tick after a short delay to exercise the handler.
-                        std::thread([client] {
+                        std::thread([this, client] {
                             std::this_thread::sleep_for(std::chrono::milliseconds{50});
                             client->send(R"({"code":1,"data":{"s":"MOCK","r":"US","ld":1.0,"type":"tick"}})");
+                            {
+                                std::lock_guard<std::mutex> lock(tick_mutex_);
+                                tick_sent_ = true;
+                            }
+                            tick_cv_.notify_one();
                         }).detach();
                     }
                 });
@@ -55,7 +66,7 @@ class ITickWebSocketIntegrationTest : public ::testing::Test {
         });
 
         ASSERT_TRUE(server_->listenAndStart());
-        // Give the server thread a moment to start accepting connections.
+        // Give the server thread a brief moment to start accepting connections.
         std::this_thread::sleep_for(std::chrono::milliseconds{100});
     }
 
@@ -63,9 +74,27 @@ class ITickWebSocketIntegrationTest : public ::testing::Test {
         if (server_) server_->stop();
     }
 
+    void wait_for_tick_sent(std::chrono::milliseconds timeout = std::chrono::milliseconds{1000}) {
+        std::unique_lock<std::mutex> lock(tick_mutex_);
+        tick_cv_.wait_for(lock, timeout, [this] { return tick_sent_.load(); });
+    }
+
+    bool wait_for_ping_received(std::chrono::milliseconds timeout = std::chrono::milliseconds{2000}) {
+        std::unique_lock<std::mutex> lock(ping_mutex_);
+        return ping_cv_.wait_for(lock, timeout, [this] { return ping_received_.load(); });
+    }
+
     std::unique_ptr<ix::WebSocketServer> server_;
     std::mutex                           records_mutex_;
     std::vector<std::string>             received_messages_;
+
+    std::mutex              tick_mutex_;
+    std::condition_variable tick_cv_;
+    std::atomic<bool>      tick_sent_{false};
+
+    std::mutex              ping_mutex_;
+    std::condition_variable ping_cv_;
+    std::atomic<bool>      ping_received_{false};
 };
 
 TEST_F(ITickWebSocketIntegrationTest, ConnectAuthSubscribeAndReceive) {
@@ -91,8 +120,12 @@ TEST_F(ITickWebSocketIntegrationTest, ConnectAuthSubscribeAndReceive) {
     ASSERT_TRUE(source.running());
     ASSERT_TRUE(source.subscribe(cfg.symbols, cfg.types));
 
-    // Wait for the synthetic tick and at least one heartbeat.
-    std::this_thread::sleep_for(std::chrono::seconds{2});
+    // Wait for the synthetic tick without a hard-coded sleep.
+    wait_for_tick_sent();
+    ASSERT_TRUE(testing::WaitUntil([&tick_count] { return tick_count.load() >= 1u; }, std::chrono::milliseconds{1000}));
+
+    // Wait for at least one heartbeat ping to reach the server.
+    ASSERT_TRUE(wait_for_ping_received()) << "server did not receive heartbeat ping";
 
     source.stop();
 
@@ -100,14 +133,11 @@ TEST_F(ITickWebSocketIntegrationTest, ConnectAuthSubscribeAndReceive) {
 
     {
         std::lock_guard<std::mutex> lock(records_mutex_);
-        bool                        saw_ping      = false;
-        bool                        saw_subscribe = false;
+        bool saw_subscribe = false;
         for (const auto& m : received_messages_) {
-            if (m.find("\"ac\":\"ping\"") != std::string::npos) saw_ping = true;
             if (m.find("\"ac\":\"subscribe\"") != std::string::npos) saw_subscribe = true;
         }
         EXPECT_TRUE(saw_subscribe) << "server did not receive subscribe message";
-        EXPECT_TRUE(saw_ping) << "server did not receive heartbeat ping";
     }
 }
 

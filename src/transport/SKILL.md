@@ -62,11 +62,13 @@ if (ring.try_dequeue(packet)) {
 
 ## 测试与性能
 
-- 单元测试：`tests/transport_test.cpp`
+- 单元测试：`tests/transport_test.cpp`，覆盖 SPSC ring 容量、enqueue/dequeue、满队列、wrap-around、多线程与并发 stop/drain 场景。
+- Pipeline 端到端测试：`tests/pipeline_test.cpp`，验证 `message_count` / `parse_failure_count` / `enqueue_drop_count` 计数。
 - 微基准：`benchmarks/bench_main.cpp` 中的 `BM_SpscRingSingleThreadEnqueueDequeue`、`BM_SpscRingTwoThreadTransfer`
 - 运行：
   ```bash
   xmake test
+  xmake run fengchi-test --gtest_filter=SpscRing.*:PipelineEndToEnd.*
   xmake run fengchi-bench
   ```
 

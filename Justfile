@@ -36,6 +36,7 @@ setup-deps-ubuntu:
         libdpdk-dev libsimdjson-dev libgtest-dev libbenchmark-dev \
         libpcap-dev libnuma-dev \
         clang clang-format clang-tidy
+    curl -fsSL https://xmake.io/shget.text | bash
 
 # Convenience alias: Arch is the current default dev environment
 setup-deps: setup-deps-arch

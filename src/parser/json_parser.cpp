@@ -1,10 +1,19 @@
 #include "fengchi/parser/json_parser.hpp"
 
+#include "fengchi/parser/json_field_reader.hpp"
+
 #include <simdjson.h>
 
 namespace fengchi {
 
 namespace {
+
+using json_field_reader::read_double;
+using json_field_reader::read_int64;
+using json_field_reader::read_string;
+using json_field_reader::read_symbol_region_exchange;
+using json_field_reader::read_uint64;
+using json_field_reader::read_uint8;
 
 [[nodiscard]] ParseError classify_type(std::string_view type, MarketDataType& out) noexcept {
     if (type == "tick") {
@@ -26,82 +35,6 @@ namespace {
     }
     out = MarketDataType::Unknown;
     return ParseError::UnknownType;
-}
-
-[[nodiscard]] std::string read_string(simdjson::ondemand::object& obj, std::string_view key) {
-    std::string               value;
-    auto                      result = obj[key];
-    simdjson::ondemand::value v;
-    if (result.get(v) != simdjson::SUCCESS) {
-        return value;
-    }
-    std::string_view sv;
-    if (v.get_string().get(sv) == simdjson::SUCCESS) {
-        value = sv;
-    }
-    return value;
-}
-
-[[nodiscard]] double read_double(simdjson::ondemand::object& obj, std::string_view key, double fallback = 0.0) {
-    auto                      result = obj[key];
-    simdjson::ondemand::value v;
-    if (result.get(v) != simdjson::SUCCESS) {
-        return fallback;
-    }
-    double value = 0.0;
-    if (v.get_double().get(value) == simdjson::SUCCESS) {
-        return value;
-    }
-    return fallback;
-}
-
-[[nodiscard]] std::int64_t read_int64(simdjson::ondemand::object& obj, std::string_view key,
-                                      std::int64_t fallback = 0) {
-    auto                      result = obj[key];
-    simdjson::ondemand::value v;
-    if (result.get(v) != simdjson::SUCCESS) {
-        return fallback;
-    }
-    std::int64_t value = 0;
-    if (v.get_int64().get(value) == simdjson::SUCCESS) {
-        return value;
-    }
-    return fallback;
-}
-
-[[nodiscard]] std::uint64_t read_uint64(simdjson::ondemand::object& obj, std::string_view key,
-                                        std::uint64_t fallback = 0) {
-    auto                      result = obj[key];
-    simdjson::ondemand::value v;
-    if (result.get(v) != simdjson::SUCCESS) {
-        return fallback;
-    }
-    std::uint64_t value = 0;
-    if (v.get_uint64().get(value) == simdjson::SUCCESS) {
-        return value;
-    }
-    return fallback;
-}
-
-[[nodiscard]] std::uint8_t read_uint8(simdjson::ondemand::object& obj, std::string_view key,
-                                      std::uint8_t fallback = 0) {
-    auto                      result = obj[key];
-    simdjson::ondemand::value v;
-    if (result.get(v) != simdjson::SUCCESS) {
-        return fallback;
-    }
-    std::uint64_t value = 0;
-    if (v.get_uint64().get(value) == simdjson::SUCCESS) {
-        return static_cast<std::uint8_t>(value);
-    }
-    return fallback;
-}
-
-void read_symbol_region_exchange(simdjson::ondemand::object& obj, std::string& symbol, std::string& region,
-                                 std::string& exchange) {
-    symbol   = read_string(obj, "s");
-    region   = read_string(obj, "r");
-    exchange = read_string(obj, "e");
 }
 
 [[nodiscard]] ParseError parse_tick(simdjson::ondemand::object& data, MarketDataPacket& packet) {
