@@ -1,5 +1,7 @@
 #include "fengchi/source/itick_websocket_source.hpp"
 
+#include "fengchi/telemetry/metrics_registry.hpp"
+
 #include <ixwebsocket/IXWebSocket.h>
 
 #include <chrono>
@@ -30,6 +32,8 @@ void ITickWebSocketSource::set_message_handler(SourceMessageHandler handler) {
     handler_ = std::move(handler);
 }
 
+void ITickWebSocketSource::set_metrics_registry(MetricsRegistry* telemetry) { telemetry_ = telemetry; }
+
 bool ITickWebSocketSource::start() {
     if (running_.exchange(true)) {
         return true; // already running
@@ -54,6 +58,9 @@ bool ITickWebSocketSource::start() {
 
         switch (msg->type) {
         case ix::WebSocketMessageType::Open:
+            if (telemetry_ != nullptr && first_open_seen_.exchange(true)) {
+                telemetry_->record_websocket_reconnect();
+            }
             std::fprintf(stderr, "[itick] connected to %s\n", cfg_.endpoint.c_str());
             break;
         case ix::WebSocketMessageType::Close:

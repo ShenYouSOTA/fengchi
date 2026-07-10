@@ -107,12 +107,14 @@ TEST(JsonParser, MissingTypeReturnsMissingType) {
 
 TEST(JsonParser, UnknownTypeReturnsUnknownType) {
     JsonParser parser;
-    EXPECT_TRUE(testing::ParseError(parser, R"({"code":1,"data":{"s":"AAPL","type":"news"}})", ParseError::UnknownType));
+    EXPECT_TRUE(
+        testing::ParseError(parser, R"({"code":1,"data":{"s":"AAPL","type":"news"}})", ParseError::UnknownType));
 }
 
 TEST(JsonParser, MissingSymbolReturnsMissingSymbol) {
     JsonParser parser;
-    EXPECT_TRUE(testing::ParseError(parser, R"({"code":1,"data":{"type":"tick","r":"US"}})", ParseError::MissingSymbol));
+    EXPECT_TRUE(
+        testing::ParseError(parser, R"({"code":1,"data":{"type":"tick","r":"US"}})", ParseError::MissingSymbol));
 }
 
 TEST(JsonParser, InvalidJsonReturnsInvalidJson) {
@@ -137,7 +139,7 @@ TEST(JsonParser, MissingDataFieldReturnsMissingRequiredFields) {
 
 TEST(JsonParser, MissingOptionalFieldsStillParses) {
     JsonParser parser;
-    auto       packet = testing::ParseOk(parser, R"({"code":1,"data":{"s":"AAPL","r":"US","type":"quote","ld":100.0}})");
+    auto packet = testing::ParseOk(parser, R"({"code":1,"data":{"s":"AAPL","r":"US","type":"quote","ld":100.0}})");
     ASSERT_TRUE(packet.has_value());
 
     EXPECT_EQ(packet->type, MarketDataType::Quote);
@@ -149,7 +151,7 @@ TEST(JsonParser, MissingOptionalFieldsStillParses) {
 
 TEST(JsonParser, EmptyDepthArraysAreValid) {
     JsonParser parser;
-    auto       packet = testing::ParseOk(parser, R"({"code":1,"data":{"s":"AAPL","r":"US","a":[],"b":[],"type":"depth"}})");
+    auto packet = testing::ParseOk(parser, R"({"code":1,"data":{"s":"AAPL","r":"US","a":[],"b":[],"type":"depth"}})");
     ASSERT_TRUE(packet.has_value());
 
     const auto& depth = std::get<DepthData>(packet->data);

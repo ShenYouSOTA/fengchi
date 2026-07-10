@@ -4,6 +4,7 @@
 #include "fengchi/source/dpdk_pcap_source.hpp"
 #include "fengchi/source/dpdk_source_config.hpp"
 #include "fengchi/source/itick_websocket_source.hpp"
+#include "fengchi/telemetry/metrics_registry.hpp"
 #include "fengchi/transport/spsc_ring.hpp"
 
 #include <chrono>
@@ -35,18 +36,20 @@ void run_websocket_pipeline(int argc, char** argv) {
     fengchi::JsonParser           parser;
     Ring                          ring;
     fengchi::PrintConsumer        consumer{1};
+    fengchi::MetricsRegistry      telemetry;
 
-    fengchi::Pipeline pipeline(source, parser, ring, consumer);
+    source.set_metrics_registry(&telemetry);
+    fengchi::Pipeline pipeline(source, parser, ring, consumer, &telemetry);
 
     std::fprintf(stderr, "[fengchi] websocket connecting to %s for %s\n", cfg.endpoint.c_str(), symbol);
+    (void)telemetry.start();
     if (!pipeline.run_for(std::chrono::seconds{90}, cfg.symbols, cfg.types)) {
         std::fprintf(stderr, "[fengchi] failed to connect or subscribe\n");
         return;
     }
 
     const auto& counters = pipeline.counters();
-    std::fprintf(stderr,
-                 "[fengchi] received %llu, parse failures %llu, drops %llu, consumed %llu\n",
+    std::fprintf(stderr, "[fengchi] received %llu, parse failures %llu, drops %llu, consumed %llu\n",
                  static_cast<unsigned long long>(counters.message_count.load()),
                  static_cast<unsigned long long>(counters.parse_failure_count.load()),
                  static_cast<unsigned long long>(counters.enqueue_drop_count.load()),
@@ -65,22 +68,23 @@ void run_dpdk_pcap_pipeline(const char* pcap_file) {
     fengchi::DpdkSourceConfig cfg;
     cfg.pcap_file = pcap_file;
 
-    fengchi::DpdkPcapSource source(cfg);
-    fengchi::JsonParser     parser;
-    Ring                    ring;
-    fengchi::PrintConsumer  consumer{1};
+    fengchi::DpdkPcapSource  source(cfg);
+    fengchi::JsonParser      parser;
+    Ring                     ring;
+    fengchi::PrintConsumer   consumer{1};
+    fengchi::MetricsRegistry telemetry;
 
-    fengchi::Pipeline pipeline(source, parser, ring, consumer);
+    fengchi::Pipeline pipeline(source, parser, ring, consumer, &telemetry);
 
     std::fprintf(stderr, "[fengchi] dpdk pcap replay from %s\n", pcap_file);
+    (void)telemetry.start();
     if (!pipeline.run_for(std::chrono::seconds{10})) {
         std::fprintf(stderr, "[fengchi] failed to start DPDK source\n");
         return;
     }
 
     const auto& counters = pipeline.counters();
-    std::fprintf(stderr,
-                 "[fengchi] received %llu, parse failures %llu, drops %llu, consumed %llu\n",
+    std::fprintf(stderr, "[fengchi] received %llu, parse failures %llu, drops %llu, consumed %llu\n",
                  static_cast<unsigned long long>(counters.message_count.load()),
                  static_cast<unsigned long long>(counters.parse_failure_count.load()),
                  static_cast<unsigned long long>(counters.enqueue_drop_count.load()),

@@ -21,13 +21,9 @@ namespace testing {
  * parse_helpers.hpp instead.
  */
 
-MATCHER(IsOk, "is an expected value") {
-    return arg.has_value();
-}
+MATCHER(IsOk, "is an expected value") { return arg.has_value(); }
 
-MATCHER_P(IsError, error, "is the expected error") {
-    return !arg.has_value() && arg.error() == error;
-}
+MATCHER_P(IsError, error, "is the expected error") { return !arg.has_value() && arg.error() == error; }
 
 } // namespace testing
 } // namespace fengchi

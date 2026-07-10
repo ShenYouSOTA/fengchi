@@ -27,7 +27,7 @@ class ITickProtocol {
      * their wire strings via to_string() and comma-joined into the "types" field.
      */
     [[nodiscard]] std::string subscribe(const std::vector<std::string>&      symbols,
-                                       const std::vector<SubscriptionType>& types) const;
+                                        const std::vector<SubscriptionType>& types) const;
 
     /**
      * Build a heartbeat ping message carrying the given millisecond timestamp.

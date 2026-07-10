@@ -1,0 +1,119 @@
+{
+  "title": "fengchi dashboard",
+  "uid": "fengchi-overview",
+  "schemaVersion": 36,
+  "refresh": "5s",
+  "time": { "from": "now-5m", "to": "now" },
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Packets received",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "fengchi_packets_received_total",
+          "legendFormat": "received",
+          "datasource": { "type": "prometheus", "uid": "prometheus" }
+        }
+      ],
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 0 }
+    },
+    {
+      "id": 2,
+      "title": "Packets consumed",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "fengchi_packets_consumed_total",
+          "legendFormat": "consumed",
+          "datasource": { "type": "prometheus", "uid": "prometheus" }
+        }
+      ],
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 0 }
+    },
+    {
+      "id": 3,
+      "title": "Parse failures / Enqueue drops",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "fengchi_parse_failures_total",
+          "legendFormat": "parse failures",
+          "datasource": { "type": "prometheus", "uid": "prometheus" }
+        },
+        {
+          "expr": "fengchi_enqueue_drops_total",
+          "legendFormat": "enqueue drops",
+          "datasource": { "type": "prometheus", "uid": "prometheus" }
+        }
+      ],
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 0 }
+    },
+    {
+      "id": 4,
+      "title": "WebSocket reconnects",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "fengchi_websocket_reconnects_total",
+          "legendFormat": "reconnects",
+          "datasource": { "type": "prometheus", "uid": "prometheus" }
+        }
+      ],
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 0 }
+    },
+    {
+      "id": 5,
+      "title": "Parse latency",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, rate(fengchi_parse_latency_us_bucket[1m]))",
+          "legendFormat": "p50",
+          "datasource": { "type": "prometheus", "uid": "prometheus" }
+        },
+        {
+          "expr": "histogram_quantile(0.95, rate(fengchi_parse_latency_us_bucket[1m]))",
+          "legendFormat": "p95",
+          "datasource": { "type": "prometheus", "uid": "prometheus" }
+        },
+        {
+          "expr": "histogram_quantile(0.99, rate(fengchi_parse_latency_us_bucket[1m]))",
+          "legendFormat": "p99",
+          "datasource": { "type": "prometheus", "uid": "prometheus" }
+        }
+      ],
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 8 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "µs"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Ring usage ratio",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "fengchi_ring_usage_ratio",
+          "legendFormat": "ring usage",
+          "datasource": { "type": "prometheus", "uid": "prometheus" }
+        }
+      ],
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 8 },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@
 namespace fengchi {
 
 std::string ITickProtocol::subscribe(const std::vector<std::string>&      symbols,
-                                    const std::vector<SubscriptionType>& types) const {
+                                     const std::vector<SubscriptionType>& types) const {
     std::ostringstream oss;
     oss << "{\"ac\":\"subscribe\",\"params\":\"";
 

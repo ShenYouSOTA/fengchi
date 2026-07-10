@@ -12,7 +12,7 @@ namespace {
 
 TEST(ITickMessageJson, SubscribeSingleSymbolAndType) {
     const ITickProtocol protocol;
-    const std::string json = protocol.subscribe({"AAPL$US"}, {SubscriptionType::Quote});
+    const std::string   json = protocol.subscribe({"AAPL$US"}, {SubscriptionType::Quote});
 
     simdjson::ondemand::parser   parser;
     simdjson::padded_string      padded{json};
@@ -25,7 +25,7 @@ TEST(ITickMessageJson, SubscribeSingleSymbolAndType) {
 
 TEST(ITickMessageJson, SubscribeMultipleSymbolsAndTypes) {
     const ITickProtocol protocol;
-    const std::string json =
+    const std::string   json =
         protocol.subscribe({"AAPL$US", "TSLA$NASDAQ$US"}, {SubscriptionType::Quote, SubscriptionType::Depth});
 
     simdjson::ondemand::parser   parser;
@@ -39,7 +39,7 @@ TEST(ITickMessageJson, SubscribeMultipleSymbolsAndTypes) {
 
 TEST(ITickMessageJson, PingMessageContainsTimestamp) {
     constexpr std::int64_t ts = 1731688569840LL;
-    const ITickProtocol      protocol;
+    const ITickProtocol    protocol;
     const std::string      json = protocol.ping(ts);
 
     simdjson::ondemand::parser   parser;

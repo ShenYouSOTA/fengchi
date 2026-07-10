@@ -44,9 +44,7 @@ bool DpdkEalContext::initialize(const DpdkSourceConfig& cfg) {
     return true;
 }
 
-bool DpdkEalContext::is_initialized() const noexcept {
-    return local_initialized_;
-}
+bool DpdkEalContext::is_initialized() const noexcept { return local_initialized_; }
 
 std::vector<std::string> DpdkEalContext::build_eal_args(const DpdkSourceConfig& cfg) const {
     std::vector<std::string> args;

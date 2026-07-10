@@ -26,14 +26,12 @@ namespace json_field_reader {
 
 [[nodiscard]] double read_double(simdjson::ondemand::object& obj, std::string_view key, double fallback = 0.0);
 
-[[nodiscard]] std::int64_t read_int64(simdjson::ondemand::object& obj, std::string_view key,
-                                      std::int64_t fallback = 0);
+[[nodiscard]] std::int64_t read_int64(simdjson::ondemand::object& obj, std::string_view key, std::int64_t fallback = 0);
 
 [[nodiscard]] std::uint64_t read_uint64(simdjson::ondemand::object& obj, std::string_view key,
-                                       std::uint64_t fallback = 0);
+                                        std::uint64_t fallback = 0);
 
-[[nodiscard]] std::uint8_t read_uint8(simdjson::ondemand::object& obj, std::string_view key,
-                                      std::uint8_t fallback = 0);
+[[nodiscard]] std::uint8_t read_uint8(simdjson::ondemand::object& obj, std::string_view key, std::uint8_t fallback = 0);
 
 /**
  * Read the symbol, region, and exchange fields that appear in every iTick

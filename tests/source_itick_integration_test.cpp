@@ -90,11 +90,11 @@ class ITickWebSocketIntegrationTest : public ::testing::Test {
 
     std::mutex              tick_mutex_;
     std::condition_variable tick_cv_;
-    std::atomic<bool>      tick_sent_{false};
+    std::atomic<bool>       tick_sent_{false};
 
     std::mutex              ping_mutex_;
     std::condition_variable ping_cv_;
-    std::atomic<bool>      ping_received_{false};
+    std::atomic<bool>       ping_received_{false};
 };
 
 TEST_F(ITickWebSocketIntegrationTest, ConnectAuthSubscribeAndReceive) {
@@ -133,7 +133,7 @@ TEST_F(ITickWebSocketIntegrationTest, ConnectAuthSubscribeAndReceive) {
 
     {
         std::lock_guard<std::mutex> lock(records_mutex_);
-        bool saw_subscribe = false;
+        bool                        saw_subscribe = false;
         for (const auto& m : received_messages_) {
             if (m.find("\"ac\":\"subscribe\"") != std::string::npos) saw_subscribe = true;
         }

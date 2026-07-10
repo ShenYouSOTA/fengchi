@@ -34,6 +34,7 @@ name: source
 - 依赖：`ixwebsocket`（系统包或 xrepo）
 - 使用 `std::promise`/`std::future` 等待认证结果，避免 `sleep_for` 同步。
 - 支持连接超时、token 为空、认证失败等失败路径。
+- 可通过 `set_metrics_registry()` 注入 `MetricsRegistry*`，记录 `fengchi_websocket_reconnects_total`。
 
 ### DpdkPcapSource
 

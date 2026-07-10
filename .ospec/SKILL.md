@@ -28,13 +28,25 @@ tags: ["ospec", "project", "full"]
 
 ## 项目架构
 
-OSpec 已初始化协议壳和基础项目知识文档，后续可结合仓库实际方向继续细化架构。
+```
+┌─────────────────────────────────────────┐
+│  source（数据接入：WebSocket / DPDK）   │
+├─────────────────────────────────────────┤
+│  parser（协议解析：simdjson JSON）      │
+├─────────────────────────────────────────┤
+│  transport（无锁 SPSC Ring）              │
+├─────────────────────────────────────────┤
+│  consumer（下游消费）                    │
+├─────────────────────────────────────────┤
+│  telemetry（Prometheus 可观测性）        │
+└─────────────────────────────────────────┘
+```
 
 ## 目录导航
 
 - 文档中心：[docs/SKILL.md](docs/SKILL.md)
 - AI 指南：[for-ai/ai-guide.md](for-ai/ai-guide.md)
-- 可选知识地图：`knowledge/src/SKILL.md`、`knowledge/tests/SKILL.md`
+- 模块技能：`src/<module>/SKILL.md`
 
 ## 插件阻断
 

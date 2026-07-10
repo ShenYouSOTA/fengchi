@@ -21,7 +21,7 @@ class WebSocketFailureTest : public ::testing::Test {
     struct ServerGuard {
         std::unique_ptr<ix::WebSocketServer> server;
 
-        ServerGuard() = default;
+        ServerGuard()                         = default;
         ServerGuard(ServerGuard&&)            = default;
         ServerGuard& operator=(ServerGuard&&) = default;
 

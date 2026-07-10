@@ -56,7 +56,7 @@ class DpdkEalContext {
 
     // Process-wide flag tracking whether the EAL has been initialized.
     static std::atomic<bool> initialized_;
-    bool                      local_initialized_ = false;
+    bool                     local_initialized_ = false;
 };
 
 } // namespace fengchi

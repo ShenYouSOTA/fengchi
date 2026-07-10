@@ -5,8 +5,8 @@
 #include <stdexcept>
 #include <string>
 #include <tuple>
-#include <utility>
 #include <unistd.h>
+#include <utility>
 
 namespace fengchi {
 namespace testing {
@@ -22,7 +22,7 @@ class TempFile {
     TempFile() : TempFile("fengchi_test") {}
 
     explicit TempFile(std::string_view prefix) {
-        namespace fs = std::filesystem;
+        namespace fs   = std::filesystem;
         const auto tmp = fs::temp_directory_path();
         path_          = (tmp / (std::string{prefix} + "_XXXXXX")).string();
 

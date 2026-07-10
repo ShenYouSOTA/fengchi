@@ -14,8 +14,7 @@ namespace testing {
  * still bounding the worst-case wait on slow/CI hardware.
  */
 template <typename Predicate>
-[[nodiscard]] bool WaitUntil(Predicate&& predicate,
-                             std::chrono::milliseconds timeout,
+[[nodiscard]] bool WaitUntil(Predicate&& predicate, std::chrono::milliseconds timeout,
                              std::chrono::milliseconds poll_interval = std::chrono::milliseconds{5}) {
     const auto deadline = std::chrono::steady_clock::now() + timeout;
     while (std::chrono::steady_clock::now() < deadline) {

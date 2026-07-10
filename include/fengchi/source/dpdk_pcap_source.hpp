@@ -40,7 +40,7 @@ class DpdkPcapSource : public ISource {
 
     // DPDK pcap replay does not need a subscription; this is a no-op that
     // returns true when running.
-    [[nodiscard]] bool subscribe(const std::vector<std::string>& symbols,
+    [[nodiscard]] bool subscribe(const std::vector<std::string>&      symbols,
                                  const std::vector<SubscriptionType>& types) override;
 
     [[nodiscard]] bool running() const noexcept override;

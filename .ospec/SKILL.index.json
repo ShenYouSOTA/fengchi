@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-07-10T03:39:53.855Z",
+  "generated": "2026-07-10T15:08:44.278Z",
   "git_commit": null,
   "active_changes": [],
   "stats": {
@@ -64,19 +64,19 @@
           "level": 2,
           "title": "项目架构",
           "start": 276,
-          "end": 328
+          "end": 752
         },
         "目录导航": {
           "level": 2,
           "title": "目录导航",
-          "start": 328,
-          "end": 486
+          "start": 752,
+          "end": 880
         },
         "插件阻断": {
           "level": 2,
           "title": "插件阻断",
-          "start": 486,
-          "end": 711
+          "start": 880,
+          "end": 1105
         }
       }
     }

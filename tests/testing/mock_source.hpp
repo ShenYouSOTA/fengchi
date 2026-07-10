@@ -91,15 +91,15 @@ class MockSource : public ISource {
     }
 
     std::vector<std::string> messages_;
-    mutable std::mutex messages_mutex_;
+    mutable std::mutex       messages_mutex_;
 
     SourceMessageHandler handler_;
     mutable std::mutex   handler_mutex_;
 
     std::atomic<std::size_t> delivered_count_{0};
-    std::atomic<bool>      running_{false};
-    std::thread            thread_;
-    std::once_flag         stop_once_;
+    std::atomic<bool>        running_{false};
+    std::thread              thread_;
+    std::once_flag           stop_once_;
 };
 
 } // namespace testing

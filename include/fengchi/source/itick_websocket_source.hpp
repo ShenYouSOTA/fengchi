@@ -21,6 +21,8 @@ class WebSocket;
 
 namespace fengchi {
 
+class MetricsRegistry;
+
 // A non-DPDK market data source that connects to iTick's WebSocket endpoint.
 class ITickWebSocketSource : public ISource {
   public:
@@ -34,6 +36,9 @@ class ITickWebSocketSource : public ISource {
     // Install the callback before starting. Must not be changed while running.
     void set_message_handler(SourceMessageHandler handler) override;
 
+    // Optional metrics sink for reconnect counting.
+    void set_metrics_registry(MetricsRegistry* telemetry);
+
     // Establish connection and start background threads (heartbeat + event loop).
     // Returns true if the synchronous connect succeeded and auth was accepted.
     [[nodiscard]] bool start() override;
@@ -42,23 +47,25 @@ class ITickWebSocketSource : public ISource {
     void stop() override;
 
     // Send a subscribe message synchronously.
-    [[nodiscard]] bool subscribe(const std::vector<std::string>& symbols,
+    [[nodiscard]] bool subscribe(const std::vector<std::string>&      symbols,
                                  const std::vector<SubscriptionType>& types) override;
 
     [[nodiscard]] bool running() const noexcept override;
 
   private:
-    void                      run_heartbeat();
-    void                      on_message(std::string_view payload);
-    void                      resolve_auth(bool success);
+    void run_heartbeat();
+    void on_message(std::string_view payload);
+    void resolve_auth(bool success);
 
     SourceConfig         cfg_;
     ITickProtocol        protocol_;
     SourceMessageHandler handler_;
+    MetricsRegistry*     telemetry_ = nullptr;
 
     std::unique_ptr<ix::WebSocket> ws_;
     std::atomic<bool>              running_{false};
     std::atomic<bool>              authenticated_{false};
+    std::atomic<bool>              first_open_seen_{false};
 
     std::thread heartbeat_thread_;
     std::mutex  handler_mutex_;

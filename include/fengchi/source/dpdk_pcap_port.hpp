@@ -60,7 +60,7 @@ class DpdkPcapPort {
     const DpdkSourceConfig& cfg_;
     DpdkEalContext&         eal_;
 
-    struct rte_mempool* mbuf_pool_ = nullptr;
+    struct rte_mempool* mbuf_pool_    = nullptr;
     bool                port_started_ = false;
 };
 

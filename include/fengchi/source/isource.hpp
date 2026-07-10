@@ -53,7 +53,7 @@ class ISource {
      * wire-level subscription message.
      */
     [[nodiscard]] virtual bool subscribe(const std::vector<std::string>&      symbols,
-                                       const std::vector<SubscriptionType>& types) = 0;
+                                         const std::vector<SubscriptionType>& types) = 0;
 
     /**
      * Returns true when the source is running and able to deliver messages.
@@ -61,9 +61,9 @@ class ISource {
     [[nodiscard]] virtual bool running() const noexcept = 0;
 
   protected:
-    ISource()                            = default;
-    ISource(const ISource&)              = default;
-    ISource& operator=(const ISource&)   = default;
+    ISource()                          = default;
+    ISource(const ISource&)            = default;
+    ISource& operator=(const ISource&) = default;
 };
 
 } // namespace fengchi

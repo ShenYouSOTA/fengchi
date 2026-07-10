@@ -9,8 +9,7 @@
 
 namespace fengchi {
 
-DpdkPcapSource::DpdkPcapSource(DpdkSourceConfig cfg)
-    : cfg_(std::move(cfg)), port_(cfg_, eal_context_) {}
+DpdkPcapSource::DpdkPcapSource(DpdkSourceConfig cfg) : cfg_(std::move(cfg)), port_(cfg_, eal_context_) {}
 
 DpdkPcapSource::~DpdkPcapSource() { stop(); }
 
